@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><title>Abysse</title>
+<meta name="description" content="Creuse, remplis ton sac, remonte avant la panne.">
+<meta name="robots" content="noindex"><meta property="og:title" content="Abysse"><meta property="og:url" content="https://juliendecruydt.github.io/abysse/"><meta property="og:image" content="https://juliendecruydt.github.io/abysse/icone.png"><meta property="og:description" content="Creuse, remplis ton sac, remonte avant la panne.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abysse"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>html,body{margin:0;height:100%;background:#0b0c18;overflow:hidden;touch-action:none}canvas{width:100vw;height:100dvh;display:block;outline:0}#charge{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;color:#ffcf33;font:600 18px system-ui;background:#0b0c18}#charge img{width:96px;border-radius:22px}</style>
+</head>
+<body>
+<canvas id="jeu" tabindex="-1"></canvas>
+<div id="charge"><img src="icone.png" alt=""><span id="pour">Chargement</span></div>
+<script src="Build/Web.loader.js"></script>
+<script>
+// Unity perd un clic posé et levé dans la même image (tapotement du pavé tactile) : on retarde le lever.
+let pose = 0;
+addEventListener('mousedown', function () { pose = performance.now(); }, true);
+addEventListener('mouseup', function (e) {
+  if (e.tard || performance.now() - pose > 50) return;
+  e.stopImmediatePropagation();
+  setTimeout(function () { const n = new MouseEvent('mouseup', e); n.tard = true; e.target.dispatchEvent(n); }, 60);
+}, true);
+createUnityInstance(document.getElementById('jeu'), { dataUrl: 'Build/Web.data', frameworkUrl: 'Build/Web.framework.js', codeUrl: 'Build/Web.wasm',
+  companyName: 'Abysses', productName: 'Abysse', productVersion: '0.1.0', devicePixelRatio: Math.min(3, window.devicePixelRatio) }, function (p) { pour.textContent = 'Chargement ' + Math.round(p * 100) + ' %'; })
+  .then(function (j) { window.jeu = j; charge.remove(); }, function (e) { pour.textContent = 'Le jeu ne démarre pas ici : ' + e; });
+</script>
+</body>
+</html>
