@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abysse"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<style>html,body{margin:0;height:100%;background:#0b0c18;overflow:hidden;touch-action:none}canvas{width:100vw;height:100dvh;display:block;outline:0}#charge{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;color:#ffcf33;font:600 18px system-ui;background:#0b0c18}#charge img{width:96px;border-radius:22px}</style>
+<style>html,body{margin:0;height:100%;background:#0b0c18;overflow:hidden;touch-action:none}canvas{width:100vw;height:100dvh;display:block;outline:0}#charge{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;color:#ffcf33;font:600 18px system-ui;background:#0b0c18}#charge img{width:96px;border-radius:22px}#charge button{font:inherit;color:#0b0c18;background:#ffcf33;border:0;border-radius:12px;padding:14px 22px}#charge small{color:#8a90b8;font:12px system-ui;max-width:86vw;text-align:center;overflow-wrap:anywhere}</style>
 </head>
 <body>
 <canvas id="jeu" tabindex="-1"></canvas>
-<div id="charge"><img src="icone.png" alt=""><span id="pour">Chargement</span></div>
-<script src="Build/Web.loader.js"></script>
+<div id="charge"><img src="icone.png" alt=""><span id="pour">Chargement</span><button id="relancer" hidden>Recharger</button><small id="detail"></small></div>
+<script src="Build/Web.loader.js?v=16f108e"></script>
 <script>
 // Unity perd un clic posé et levé dans la même image (tapotement du pavé tactile) : on retarde le lever.
 let pose = 0;
@@ -22,9 +22,14 @@ addEventListener('mouseup', function (e) {
   e.stopImmediatePropagation();
   setTimeout(function () { const n = new MouseEvent('mouseup', e); n.tard = true; e.target.dispatchEvent(n); }, 60);
 }, true);
-createUnityInstance(document.getElementById('jeu'), { dataUrl: 'Build/Web.data', frameworkUrl: 'Build/Web.framework.js', codeUrl: 'Build/Web.wasm',
-  companyName: 'Abysses', productName: 'Abysse', productVersion: '0.1.0', devicePixelRatio: Math.min(3, window.devicePixelRatio) }, function (p) { pour.textContent = 'Chargement ' + Math.round(p * 100) + ' %'; })
-  .then(function (j) { window.jeu = j; charge.remove(); }, function (e) { pour.textContent = 'Le jeu ne démarre pas ici : ' + e; });
+// ?v : une nouvelle version ne se mélange jamais aux fichiers gardés de l'ancienne. Rien n'avance pendant 20 s, ou ça casse : on propose de recharger, sans toucher à la partie.
+const v = '?v=16f108e'; let garde, ou = 0;
+function bloque(titre, quoi) { clearTimeout(garde); pour.textContent = titre; detail.textContent = quoi + ' · ' + '16f108e' + ' · ' + navigator.userAgent; relancer.hidden = false; }
+function avance(p) { ou = Math.round(p * 100); pour.textContent = ou < 90 ? 'Chargement ' + ou + ' %' : 'Démarrage'; relancer.hidden = true; detail.textContent = ''; clearTimeout(garde); garde = setTimeout(bloque, 20000, 'Ça bloque', 'arrêt à ' + ou + ' %'); }
+relancer.onclick = async function () { try { for (const c of await caches.keys()) await caches.delete(c); } catch (e) {} location.reload(); };
+createUnityInstance(document.getElementById('jeu'), { dataUrl: 'Build/Web.data' + v, frameworkUrl: 'Build/Web.framework.js' + v, codeUrl: 'Build/Web.wasm' + v,
+  companyName: 'Abysses', productName: 'Abysse', productVersion: '0.1.0', devicePixelRatio: Math.min(3, window.devicePixelRatio) }, avance)
+  .then(function (j) { clearTimeout(garde); window.jeu = j; charge.remove(); }, function (e) { bloque('Le jeu ne démarre pas ici', String(e).split('\n')[0].slice(0, 160)); });
 </script>
 </body>
 </html>
