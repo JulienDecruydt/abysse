@@ -12,7 +12,7 @@
 <body>
 <canvas id="jeu" tabindex="-1"></canvas>
 <div id="charge"><img src="icone.png" alt=""><span id="pour">Chargement</span><button id="relancer" hidden>Recharger</button><small id="detail"></small></div>
-<script src="Build/Web.loader.js?v=d076c2f"></script>
+<script src="Build/Web.loader.js?v=d03191f"></script>
 <script>
 // Unity perd un clic posé et levé dans la même image (tapotement du pavé tactile) : on retarde le lever.
 let pose = 0;
@@ -27,8 +27,8 @@ addEventListener('error', function (e) { if (e.target === window && !e.error && 
 // Tant qu'on écrit son avis, les touches sont à la page : Unity les prend toutes avant elle, et rien ne s'écrirait. (Temporaire, avec le bouton TON AVIS.)
 ['keydown', 'keyup', 'keypress'].forEach(function (t) { addEventListener(t, function (e) { if (e.target.closest && e.target.closest('#avis')) e.stopImmediatePropagation(); }, true); });
 // ?v : une nouvelle version ne se mélange jamais aux fichiers gardés de l'ancienne. Rien n'avance pendant 20 s, ou ça casse : on propose de recharger, sans toucher à la partie.
-const v = '?v=d076c2f'; let garde, ou = 0;
-function bloque(titre, quoi) { clearTimeout(garde); pour.textContent = titre; detail.textContent = quoi + ' · ' + 'd076c2f' + ' · ' + navigator.userAgent; relancer.hidden = false; }
+const v = '?v=d03191f'; let garde, ou = 0;
+function bloque(titre, quoi) { clearTimeout(garde); pour.textContent = titre; detail.textContent = quoi + ' · ' + 'd03191f' + ' · ' + navigator.userAgent; relancer.hidden = false; }
 function avance(p) { ou = Math.round(p * 100); pour.textContent = ou < 90 ? 'Chargement ' + ou + ' %' : 'Démarrage'; relancer.hidden = true; detail.textContent = ''; clearTimeout(garde); garde = setTimeout(bloque, 20000, 'Ça bloque', 'arrêt à ' + ou + ' %'); }
 relancer.onclick = async function () { try { for (const c of await caches.keys()) await caches.delete(c); } catch (e) {} location.reload(); };
 createUnityInstance(document.getElementById('jeu'), { dataUrl: 'Build/Web.data' + v, frameworkUrl: 'Build/Web.framework.js' + v, codeUrl: 'Build/Web.wasm' + v,
